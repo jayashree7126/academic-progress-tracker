@@ -25,6 +25,9 @@ def add_student():
         "D" if marks >= 40 else
         "F"
     )
+        "percentage": marks,
+"status": "Pass" if marks >= 40 else "Fail"
+        
 }
     }
 
@@ -43,6 +46,8 @@ def view_students():
         print("Marks:", student["marks"])
         print("Attendance:", student["attendance"], "%")
         print("Grade:", student["grade"])
+        print("Percentage:", student["percentage"], "%")
+        print("Status:", student["status"])
 
 def main():
     while True:
