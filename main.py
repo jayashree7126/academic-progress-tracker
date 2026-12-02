@@ -12,6 +12,20 @@ def add_student():
         "roll_no": roll_no,
         "marks": marks,
         "attendance": attendance
+        student = {
+    "name": name,
+    "roll_no": roll_no,
+    "marks": marks,
+    "attendance": attendance,
+    "grade": (
+        "A+" if marks >= 90 else
+        "A" if marks >= 80 else
+        "B" if marks >= 70 else
+        "C" if marks >= 60 else
+        "D" if marks >= 40 else
+        "F"
+    )
+}
     }
 
     students.append(student)
@@ -28,6 +42,7 @@ def view_students():
         print("Roll Number:", student["roll_no"])
         print("Marks:", student["marks"])
         print("Attendance:", student["attendance"], "%")
+        print("Grade:", student["grade"])
 
 def main():
     while True:
