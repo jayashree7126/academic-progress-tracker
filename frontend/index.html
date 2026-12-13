@@ -1,10 +1,195 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Academic Progress Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5fa;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #263b65;
+            text-align: center;
+        }
+
+        input {
+            padding: 10px;
+            margin: 7px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 18px;
+            background: #315caa;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #315caa;
+            color: white;
+        }
+
+        #message {
+            margin-top: 15px;
+        }
+    </style>
 </head>
+
 <body>
+<div class="container">
     <h1>Academic Progress Tracker</h1>
-    <p>Welcome to the Student Dashboard!</p>
+    <p>Manage student academic records and monitor progress.</p>
+
+    <h2>Add Student</h2>
+
+    <input id="name" placeholder="Student Name">
+    <input id="roll_no" placeholder="Roll Number">
+    <input id="marks" type="number" placeholder="Marks">
+    <input id="attendance" type="number" placeholder="Attendance %">
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <p id="message"></p>
+
+    <h2>Student Records</h2>
+
+    <button onclick="loadStudents()">Refresh Records</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Roll Number</th>
+                <th>Marks</th>
+                <th>Attendance</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+async function loadStudents() {
+    try {
+        const response = await fetch(API + "/students");
+        const students = await response.json();
+
+        const table = document.getElementById("studentTable");
+        table.innerHTML = "";
+
+        students.forEach(student => {
+            const row = table.insertRow();
+
+            row.innerHTML = `
+                <td>${escapeHTML(student.name)}</td>
+                <td>${escapeHTML(student.roll_no)}</td>
+                <td>${student.marks}</td>
+                <td>${student.attendance}%</td>
+                <td>
+                    <button onclick="deleteStudent('${encodeURIComponent(student.roll_no)}')">
+                        Delete
+                    </button>
+                </td>
+            `;
+        });
+    } catch (error) {
+        showMessage("Cannot connect to backend. Start the Flask server first.");
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+async function addStudent() {
+    const student = {
+        name: document.getElementById("name").value.trim(),
+        roll_no: document.getElementById("roll_no").value.trim(),
+        marks: document.getElementById("marks").value,
+        attendance: document.getElementById("attendance").value
+    };
+
+    try {
+        const response = await fetch(API + "/students", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(student)
+        });
+
+        const result = await response.json();
+        showMessage(result.message || result.error);
+
+        if (response.ok) {
+            document.getElementById("name").value = "";
+            document.getElementById("roll_no").value = "";
+            document.getElementById("marks").value = "";
+            document.getElementById("attendance").value = "";
+            loadStudents();
+        }
+    } catch (error) {
+        showMessage("Backend connection failed.");
+    }
+}
+
+async function deleteStudent(rollNo) {
+    if (!confirm("Delete this student record?")) return;
+
+    try {
+        const response = await fetch(
+            API + "/students/" + rollNo,
+            {method: "DELETE"}
+        );
+
+        const result = await response.json();
+        showMessage(result.message || result.error);
+        if (response.ok) loadStudents();
+    } catch (error) {
+        showMessage("Backend connection failed.");
+    }
+}
+
+function showMessage(message) {
+    document.getElementById("message").textContent = message;
+}
+</script>
 </body>
 </html>
