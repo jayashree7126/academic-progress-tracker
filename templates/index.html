@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Academic Progress Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5fa;
+            margin: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b64;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 950px;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #315b9a;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Academic Progress Tracker</h1>
+
+<div class="container">
+    <h2>Dashboard</h2>
+    <h3>Total Students: {{ total }}</h3>
+</div>
+
+<div class="container">
+    <h2>Add Student</h2>
+
+    <form action="/add" method="POST">
+        <input type="text" name="name" placeholder="Student Name" required>
+        <input type="text" name="roll_no" placeholder="Roll Number" required>
+        <input type="number" name="marks" placeholder="Marks" min="0" max="100" step="any" required>
+        <input type="number" name="attendance" placeholder="Attendance %" min="0" max="100" step="any" required>
+        <button type="submit">Add Student</button>
+    </form>
+</div>
+
+<div class="container">
+    <h2>Student Records</h2>
+
+    <input type="text" id="search" placeholder="Search student">
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Roll Number</th>
+            <th>Marks</th>
+            <th>Grade</th>
+            <th>Attendance</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for student in students %}
+        <tr>
+            <td>{{ student.name }}</td>
+            <td>{{ student.roll_no }}</td>
+            <td>{{ student.marks }}</td>
+            <td>
+                {% if student.marks >= 90 %}A+
+                {% elif student.marks >= 80 %}A
+                {% elif student.marks >= 70 %}B
+                {% elif student.marks >= 60 %}C
+                {% elif student.marks >= 50 %}D
+                {% else %}F
+                {% endif %}
+            </td>
+            <td>{{ student.attendance }}%</td>
+            <td>
+                <form action="/update/{{ student.roll_no }}" method="POST">
+                    <input type="text" name="name" placeholder="New name">
+                    <input type="number" name="marks" placeholder="New marks" min="0" max="100" step="any">
+                    <input type="number" name="attendance" placeholder="New attendance" min="0" max="100" step="any">
+                    <button type="submit">Update</button>
+                </form>
+
+                <form action="/delete/{{ student.roll_no }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete this student?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+    document.getElementById("search").addEventListener("input", function() {
+        let value = this.value.toLowerCase();
+
+        document.querySelectorAll("table tr:not(:first-child)").forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(value)
+                ? ""
+                : "none";
+        });
+    });
+</script>
+
+</body>
+</html>
